@@ -124,9 +124,17 @@ def main() -> int:
         sys.exit("SUPABASE_KEY en .env debe ser la sb_secret_.")
     h = {"apikey": key, "Authorization": f"Bearer {key}", "Content-Type": "application/json"}
 
-    r = requests.get(f"{url}/rest/v1/catalogo_web?select=codigo&publicado=eq.true", headers=h, timeout=60)
-    r.raise_for_status()
-    ya_publicados = {x["codigo"] for x in r.json()}
+    # Supabase devuelve como máximo 1000 filas por consulta: se lee por páginas.
+    ya_publicados, desde, pagina = set(), 0, 1000
+    while True:
+        r = requests.get(f"{url}/rest/v1/catalogo_web?select=codigo&publicado=eq.true&order=codigo",
+                         headers={**h, "Range": f"{desde}-{desde + pagina - 1}"}, timeout=60)
+        r.raise_for_status()
+        lote = r.json()
+        ya_publicados |= {x["codigo"] for x in lote}
+        if len(lote) < pagina:
+            break
+        desde += pagina
     marcados = {f["codigo"] for f in publicar}
     despublicar = sorted((ya_publicados & presentes) - marcados)
 

@@ -9,7 +9,7 @@ import { IndicadorLista } from "@/components/presupuesto/BotonAgregar";
 const NAV_LINKS = [
   { label: "Inicio", href: "/" },
   { label: "Catálogo", href: "/catalogo" },
-  { label: "Rubros", href: "/#rubros" },
+  { label: "Cómo pedir", href: "/#como-pedir" },
   { label: "Nosotros", href: "/#nosotros" },
   { label: "Contacto", href: "/#contacto" },
 ];
@@ -27,12 +27,12 @@ export function Navbar() {
   const pathname = usePathname();
 
   return (
-    <header className="fixed top-0 left-0 w-full z-50 h-20 px-4 md:px-10 bg-[var(--surface)]/80 backdrop-blur-md border-b border-[var(--outline-variant)]/30 flex items-center justify-center">
+    <header className="fixed top-0 left-0 w-full z-50 h-20 px-4 md:px-10 bg-[var(--surface)] border-b border-[var(--outline-variant)]/30 flex items-center justify-center">
       <div className="max-w-[1280px] w-full flex justify-between items-center">
 
         {/* Logo */}
         <Link href="/" className="flex items-center">
-          <span className="text-xl font-bold text-[var(--primary)] font-[var(--font-epilogue)]">
+          <span className="text-xl font-bold text-[var(--primary)] font-display">
             Beta Electricidad
           </span>
         </Link>
@@ -63,7 +63,8 @@ export function Navbar() {
           <button
             className="md:hidden text-[var(--primary)]"
             onClick={() => setMenuOpen(!menuOpen)}
-            aria-label="Abrir menú"
+            aria-label={menuOpen ? "Cerrar menú" : "Abrir menú"}
+            aria-expanded={menuOpen}
           >
             <span className="text-3xl">{menuOpen ? "✕" : "☰"}</span>
           </button>

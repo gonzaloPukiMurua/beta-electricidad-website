@@ -26,23 +26,35 @@ const ICONOS: Record<string, React.ReactNode> = {
   proteccion: (<><rect x="18" y="6" width="28" height="52" rx="3" /><rect x="26" y="18" width="12" height="16" rx="2" /><path d="M32 22v8M24 44h16M24 50h16" /></>),
   cinta_aisladora: (<><circle cx="32" cy="32" r="22" /><circle cx="32" cy="32" r="10" /><path d="M54 32h6v14" /></>),
   herramienta: (<><path d="M40 8a12 12 0 0 0-11 16L8 45l11 11 21-21a12 12 0 0 0 16-11l-7 4-6-6 4-7Z" /></>),
+  fuente: (<><rect x="8" y="16" width="48" height="32" rx="3" /><path d="M16 24h14M16 32h14M16 40h14M40 24v4M48 24v4M40 36h8" /></>),
+  contactor: (<><rect x="14" y="10" width="36" height="44" rx="3" /><path d="M22 10v8M32 10v8M42 10v8M22 46v8M32 46v8M42 46v8" /><rect x="22" y="24" width="20" height="16" rx="2" /></>),
+  medidor: (<><rect x="14" y="6" width="36" height="52" rx="4" /><rect x="20" y="12" width="24" height="14" rx="1" /><circle cx="32" cy="40" r="8" /><path d="M32 40l4-5" /></>),
   generico: (<><path d="M36 4 14 36h16l-4 24 24-34H34Z" /></>),
 };
 
 const POR_SUBCATEGORIA: Record<string, keyof typeof ICONOS> = {
-  "Lámparas": "lampara", "Spots y embutidos": "spot", "Plafones": "plafon", "Apliques": "aplique",
-  "Colgantes": "colgante", "Faroles": "farol", "Proyectores": "proyector", "Cintas LED y fuentes": "cinta",
-  "Emergencia": "emergencia", "Fotocontroles y sensores": "sensor", "Portalámparas y accesorios": "portalampara",
-  "Artefactos para tubos": "tubo", "Tortugas": "plafon",
-  "Llaves y tomas": "toma", "Llaves armadas": "llave", "Exterior": "toma", "Fichas y adaptadores": "toma",
-  "Cajas de embutir": "caja", "Cajas de paso": "caja", "Tableros": "tablero", "Gabinetes": "tablero",
-  "Cajas para medidor": "pilar", "Pilares y medidores": "pilar", "Accesorios para cajas y tableros": "caja",
-  "Caños": "cano", "Accesorios de cañería": "cano", "Fijación": "cano", "Cablecanal": "cano",
-  "Cintas aisladoras": "cinta_aisladora", "Herramientas": "herramienta",
+  "Spots y embutidos": "spot", "Plafones": "plafon", "Paneles LED": "plafon", "Apliques": "aplique",
+  "Apliques bidireccionales": "aplique", "Colgantes": "colgante", "Pantallas": "colgante", "Guirnaldas": "colgante",
+  "Faroles": "farol", "Farolas": "farol", "Alumbrado público": "farol", "Proyectores": "proyector", "Solares": "proyector",
+  "Tortugas": "plafon", "Luces de emergencia": "emergencia", "Listones para tubos": "tubo", "Bajo alacena": "tubo",
+  "Tubos LED": "tubo", "Tubos fluorescentes": "tubo", "Cintas LED": "cinta", "Accesorios para cinta LED": "cinta",
+  "Fuentes y drivers": "fuente", "Balastos": "fuente", "Transformadores": "fuente",
+  "Portalámparas": "portalampara", "Florones": "portalampara", "Fotocontroles": "sensor", "Sensores de movimiento": "sensor",
+  "Llaves armadas": "llave", "Llaves de superficie": "llave", "Módulos": "toma", "Estancas": "toma",
+  "Tapas y bastidores": "llave", "Fichas domiciliarias": "toma", "Fichas industriales": "toma",
+  "Prolongadores": "toma", "Triples y adaptadores": "toma",
+  "Cajas de embutir": "caja", "Cajas de paso": "caja", "Cajas de paso estancas": "caja",
+  "Tableros": "tablero", "Tableros estancos": "tablero", "Gabinetes": "tablero", "Gabinetes metálicos": "tablero",
+  "Cajas para medidor": "pilar", "Pilares de hormigón": "pilar", "Kits de pilar": "pilar", "Medidores": "medidor",
+  "Cintas aisladoras": "cinta_aisladora", "Instrumental y medición": "medidor", "Instrumentos de panel": "medidor",
+  "Contactores": "contactor", "Relés": "contactor", "Relés térmicos": "contactor", "Guardamotores": "contactor",
 };
 const POR_CATEGORIA: Record<string, keyof typeof ICONOS> = {
-  "Iluminación": "lampara", "Llaves y tomas": "llave", "Cables": "cable", "Cajas y tableros": "tablero",
-  "Cañerías y accesorios": "cano", "Protecciones": "proteccion",
+  "Cables": "cable", "Protecciones": "proteccion", "Cañerías y bandejas": "cano", "Cajas y tableros": "tablero",
+  "Llaves y tomacorrientes": "llave", "Fichas y prolongadores": "toma", "Conexión y fijación": "cinta_aisladora",
+  "Pilar y acometida": "pilar", "Iluminación interior": "plafon", "Iluminación exterior": "proyector",
+  "Lámparas": "lampara", "Cintas LED, fuentes y accesorios": "cinta", "Automatización y comando": "contactor",
+  "Herramientas e instrumental": "herramienta",
 };
 
 export function IconoProducto({ categoria, subcategoria, className }: {

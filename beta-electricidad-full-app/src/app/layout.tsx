@@ -1,9 +1,8 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
-import { Epilogue, Hanken_Grotesk } from "next/font/google";
+import { Epilogue, Geist_Mono, Hanken_Grotesk } from "next/font/google";
+import { NEGOCIO } from "@/lib/constants/negocio";
 import "./globals.css";
 
-const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
 const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://betaelectricidad.com.ar";
@@ -17,7 +16,7 @@ const epilogue = Epilogue({
 const hanken = Hanken_Grotesk({
   variable: "--font-hanken",
   subsets: ["latin"],
-  weight: ["400", "500", "600"],
+  weight: ["400", "500", "600", "700"],
 });
 
 export const metadata: Metadata = {
@@ -40,11 +39,12 @@ export const metadata: Metadata = {
 
 const localBusinessSchema = {
   "@context": "https://schema.org",
-  "@type": "ElectricalSupply",
+  "@type": "HardwareStore",
   name: "Beta Electricidad",
   description: "Venta de materiales eléctricos, iluminación e instrumental",
   url: SITE_URL,
-  telephone: ["+5493548575510"],
+  foundingDate: "1992-03-17",
+  telephone: [NEGOCIO.telefonoFijoE164, "+5493548575510"],
   address: {
     "@type": "PostalAddress",
     streetAddress: "9 de Julio 433",
@@ -55,8 +55,8 @@ const localBusinessSchema = {
   },
   geo: {
     "@type": "GeoCoordinates",
-    latitude: -31.0875,
-    longitude: -64.4956,
+    latitude: NEGOCIO.lat,
+    longitude: NEGOCIO.lng,
   },
   openingHoursSpecification: [
     {
@@ -83,7 +83,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           dangerouslySetInnerHTML={{ __html: JSON.stringify(localBusinessSchema) }}
         />
       </head>
-      <body className={`${geistSans.variable} ${geistMono.variable} ${epilogue.variable} ${hanken.variable} antialiased`}>
+      <body className={`${geistMono.variable} ${epilogue.variable} ${hanken.variable} antialiased`}>
         {children}
       </body>
     </html>

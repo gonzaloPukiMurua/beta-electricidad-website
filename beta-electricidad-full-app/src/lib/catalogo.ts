@@ -42,9 +42,11 @@ export type Categoria = { nombre: string; total: number; subs: { nombre: string;
 
 // Orden de navegación; lo que no esté acá va al final, alfabético.
 const ORDEN_CATEGORIAS = [
-  "Iluminación", "Llaves y tomas", "Cables", "Cajas y tableros",
-  "Cañerías y accesorios", "Protecciones", "Fuentes y transformadores",
-  "Automatización", "Herramientas", "Instrumental", "Otros",
+  "Cables", "Protecciones", "Cañerías y bandejas", "Cajas y tableros",
+  "Llaves y tomacorrientes", "Fichas y prolongadores", "Conexión y fijación",
+  "Pilar y acometida", "Iluminación interior", "Iluminación exterior", "Lámparas",
+  "Cintas LED, fuentes y accesorios", "Automatización y comando",
+  "Herramientas e instrumental", "Hogar y varios", "Otros",
 ];
 
 const REVALIDAR_SEGUNDOS = 3600; // la sincronización del ERP corre 2 veces por día

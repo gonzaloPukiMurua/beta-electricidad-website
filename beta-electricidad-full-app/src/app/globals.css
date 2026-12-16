@@ -16,22 +16,31 @@ html {
 }
 
 body {
-  color: var(--text-base);
-  font-family: var(--font-geist-sans), sans-serif;
+  background: var(--surface);
+  color: var(--on-surface);
+  font-family: var(--font-hanken), sans-serif;
 }
 
 @theme inline {
   --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
+  --color-foreground: var(--on-surface);
+  --font-sans: var(--font-hanken);
+  --font-display: var(--font-epilogue);
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+/* Portada: el recorrido se dibuja una vez y al final se prende la lámpara.
+   Con movimiento reducido se ve el dibujo terminado. */
+@media (prefers-reduced-motion: no-preference) {
+  .obra-trazo { stroke-dasharray: 1; animation: obra-trazo 2.2s ease-in-out both; }
+  .obra-trazo-2 { animation-duration: 0.7s; animation-delay: 1.4s; }
+  .obra-luz { animation: obra-luz 0.6s ease-out 2.1s both; }
+}
+@keyframes obra-trazo { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes obra-luz { from { opacity: 0; } to { opacity: 1; } }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
 }
 
 

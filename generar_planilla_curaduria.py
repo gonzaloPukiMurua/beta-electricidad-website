@@ -127,9 +127,12 @@ MAPEO = {
 }
 # Nombres de categoría de la selección inicial que cambiaron.
 CATEGORIA_LEGADA = {"Llaves": "Llaves y tomas", "Automatizacion": "Automatización"}
-CATEGORIAS = ["Iluminación", "Llaves y tomas", "Cables", "Cajas y tableros",
-              "Cañerías y accesorios", "Protecciones", "Fuentes y transformadores",
-              "Automatización", "Herramientas", "Instrumental", "Otros"]
+# Categorías web = rubros nuevos del ERP (reorganización de diciembre 2026). "Otros" queda como descarte.
+CATEGORIAS = ["Cables", "Protecciones", "Cañerías y bandejas", "Cajas y tableros",
+              "Llaves y tomacorrientes", "Fichas y prolongadores", "Conexión y fijación",
+              "Pilar y acometida", "Iluminación interior", "Iluminación exterior", "Lámparas",
+              "Cintas LED, fuentes y accesorios", "Automatización y comando",
+              "Herramientas e instrumental", "Hogar y varios", "Otros"]
 
 COLUMNAS = [  # (título, ancho, editable)
     ("Código", 9, False), ("Cód. fábrica", 16, False), ("Descripción ERP", 46, False),

@@ -101,26 +101,31 @@ Ubicación en producción: carpeta local en la PC del negocio junto a la carpeta
 ### Archivos
 ```
 📁 carpeta-produccion/
-   exportar_catalogo.py     — snapshot completo del ERP → Excel
-   detectar_cambios.py      — compara ERP vs Excel anterior → solo cambios
-   sincronizar_db.py        — sube cambios Excel → Supabase via REST
-   sincronizar.bat          — launcher Windows (doble clic, encadena los 3)
+   sincronizar_erp.py       — ERP → Supabase en un paso: lee una copia de los DBF,
+                              compara contra Supabase y sube solo lo que cambió
+   sincronizar.bat          — launcher Windows (doble clic o tarea programada con /auto)
+   instalar_tarea_sincronizacion.ps1 — registra la tarea diaria (07:30 y 13:30)
+   exportar_catalogo.py     — snapshot completo del ERP → Excel (uso manual)
+   detectar_cambios.py      — compara ERP vs Excel anterior (uso manual)
+   sincronizar_db.py        — sube un Excel de cambios o la carga inicial (uso manual)
    .env                     — credenciales Supabase (NO commitear)
-   📁 historial/            — snapshots anteriores con fecha
+   📁 logs/                 — un log por corrida + logs/sincronizar_erp.log
 ```
 
-### Uso diario (empleado)
-```
-Doble clic en sincronizar.bat
-```
-El bat hace automáticamente:
-1. Exporta catálogo actual del ERP
-2. Compara con el snapshot más reciente en `historial/`
-3. Sube solo los cambios a Supabase
-4. Guarda el nuevo snapshot en `historial/`
+### Uso diario
+La tarea programada corre `sincronizar.bat /auto` dos veces por día. A mano: doble clic en `sincronizar.bat`.
+1. `sincronizar_erp.py`: copia ARTICULO, STOCK, LISTAS, RUBROS y MARCAS a una carpeta temporal, compara con `productos` en Supabase y sube los nuevos o cambiados (precio, costo, stock, listas, nombre, rubro, marca). Desactiva los que ya no están activos en el ERP.
+   Frena sin escribir (código 2) si el ERP trae menos del 90 % de los activos o si habría que desactivar más de 200; revisar y correr con `--forzar` si es correcto. `--dry-run` muestra qué cambiaría.
+2. Respaldo semanal de Supabase (`respaldar_supabase.py --si-pasaron-dias 7`).
+
+Como compara contra Supabase y no contra un snapshot, si una corrida falla la siguiente se pone al día sola.
 
 ### Uso manual
 ```bash
+# Sincronizar ERP → Supabase (lo mismo que hace el bat)
+python sincronizar_erp.py
+python sincronizar_erp.py --dry-run
+
 # Exportar todo
 python exportar_catalogo.py --datos "C:\a\datos"
 

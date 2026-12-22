@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
-import { bultoDe, codigoDesdeSlug, obtenerCatalogo, obtenerProducto, slugProducto, textoBulto } from "@/lib/catalogo";
+import { bultoDe, codigoDesdeSlug, formatoPrecio, obtenerCatalogo, obtenerProducto, precioDe, slugProducto, textoBulto } from "@/lib/catalogo";
 import { ImagenProducto } from "@/components/catalogo/ImagenProducto";
 import { Disponibilidad } from "@/components/catalogo/Disponibilidad";
+import { PrecioProducto } from "@/components/catalogo/PrecioProducto";
 import { TarjetaProducto } from "@/components/catalogo/TarjetaProducto";
 import { WA_NUMBER } from "@/lib/constants/whatsApp";
 import { AgregarConCantidad } from "@/components/presupuesto/BotonAgregar";
@@ -18,7 +19,8 @@ async function cargar(slug: string) {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const p = await cargar((await params).slug);
   if (!p) return { title: "Producto no encontrado" };
-  const desc = `${p.nombre}${p.marca ? ` (${p.marca})` : ""}. ${p.disponible ? "Disponible" : "Consultá disponibilidad"} en Beta Electricidad, La Falda, Córdoba.`;
+  const precio = precioDe(p);
+  const desc = `${p.nombre}${p.marca ? ` (${p.marca})` : ""}.${precio !== null ? ` ${formatoPrecio(precio)} en un pago.` : ""} ${p.disponible ? "Disponible" : "Consultá disponibilidad"} en Beta Electricidad, La Falda, Córdoba.`;
   return {
     title: p.nombre,
     description: desc,
@@ -40,6 +42,7 @@ export default async function ProductoPage({ params }: Props) {
     .filter((x) => x.codigo !== p.codigo && x.subcategoria_web === p.subcategoria_web && x.categoria_web === p.categoria_web)
     .slice(0, 4);
   const bulto = bultoDe(p);
+  const precio = precioDe(p);
   const urlCategoria = p.categoria_web ? `/catalogo?categoria=${encodeURIComponent(p.categoria_web)}` : "/catalogo";
 
   return (
@@ -58,6 +61,7 @@ export default async function ProductoPage({ params }: Props) {
         <div className="flex min-w-0 flex-col gap-4">
           {p.marca && <span className="text-xs font-semibold uppercase tracking-wide text-[var(--secondary)]">{p.marca}</span>}
           <h1 className="break-words text-2xl font-bold leading-tight text-[var(--on-surface)] md:text-3xl">{p.nombre}</h1>
+          <PrecioProducto codigo={p.codigo} publico={precio} bulto={bulto} grande />
           <Disponibilidad disponible={p.disponible} />
 
           <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 rounded-xl border border-[var(--outline-variant)]/60 bg-white p-4 text-sm">
@@ -81,7 +85,7 @@ export default async function ProductoPage({ params }: Props) {
             Consultar solo este producto por WhatsApp
           </a>
           <p className="text-xs text-[var(--on-surface-variant)]">
-            Armá tu lista con todo lo que necesitás y pedí la cotización de una vez: te respondemos con el precio del día.
+            Armá tu lista con todo lo que necesitás y mandánosla de una vez: te confirmamos precio y disponibilidad.
             ¿Comprás para una obra o en cantidad? Tenemos condiciones especiales por volumen.
             {p.imagen_url ? " La imagen es del fabricante y puede variar." : ""}
           </p>

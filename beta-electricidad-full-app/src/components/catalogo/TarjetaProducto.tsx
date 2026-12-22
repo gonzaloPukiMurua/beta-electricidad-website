@@ -1,13 +1,15 @@
 import Link from "next/link";
-import { bultoDe, slugProducto, textoBulto, type Producto } from "@/lib/catalogo";
+import { bultoDe, precioDe, slugProducto, textoBulto, type Producto } from "@/lib/catalogo";
 import { ImagenProducto } from "./ImagenProducto";
 import { Disponibilidad } from "./Disponibilidad";
+import { PrecioProducto } from "./PrecioProducto";
 import { BotonAgregar } from "@/components/presupuesto/BotonAgregar";
 
 // El botón de la lista va fuera del <Link>: un botón dentro de un enlace no es válido.
 export function TarjetaProducto({ p }: { p: Producto }) {
   const slug = slugProducto(p);
   const bulto = bultoDe(p);
+  const precio = precioDe(p);
   return (
     <div className="group flex w-full min-w-0 flex-col overflow-hidden rounded-xl border border-[var(--outline-variant)]/60 bg-white transition-shadow hover:shadow-md">
       <Link href={`/producto/${slug}`} className="flex flex-1 flex-col focus-visible:outline-2 focus-visible:outline-[var(--primary)]">
@@ -23,7 +25,8 @@ export function TarjetaProducto({ p }: { p: Producto }) {
             Cód. {p.codigo}{p.codigo_fabrica ? ` · ${p.codigo_fabrica}` : ""}
           </span>
           {bulto && <span className="text-[11px] font-medium text-[var(--primary)]">Por {textoBulto(bulto)}</span>}
-          <div className="mt-auto pt-1">
+          <div className="mt-auto flex flex-col gap-1 pt-1">
+            <PrecioProducto codigo={p.codigo} publico={precio} bulto={bulto} />
             <Disponibilidad disponible={p.disponible} />
           </div>
         </div>

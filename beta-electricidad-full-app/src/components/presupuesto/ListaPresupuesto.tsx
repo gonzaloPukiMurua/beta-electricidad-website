@@ -1,15 +1,41 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useTransition } from "react";
 import Link from "next/link";
-import { cambiarCantidad, mensajeLista, quitar, useLista, vaciar, MAX_CANT } from "@/lib/presupuesto";
+import { cambiarCantidad, mensajeLista, quitar, subtotal, totalLista, useLista, vaciar, MAX_CANT, type Precios } from "@/lib/presupuesto";
 import { EMAIL_CONTACTO, WA_NUMBER } from "@/lib/constants/whatsApp";
-import { textoBulto } from "@/lib/catalogo";
+import { formatoPrecio, LEYENDA_PRECIO, textoBulto } from "@/lib/catalogo";
+import { useSesion } from "@/components/cuenta/Sesion";
+import { cerrarPresupuesto } from "@/app/(marketing)/presupuesto/acciones";
+import { PROMESA_PRESUPUESTO, type PresupuestoWeb } from "@/lib/presupuestos/tipos";
+import { ConfirmacionCierre } from "./ConfirmacionCierre";
 
-export function ListaPresupuesto() {
+export function ListaPresupuesto({ precios: publicos = {} }: { precios?: Precios }) {
   const lista = useLista();
+  const sesion = useSesion();
+  // Los del cliente aprobado completan los públicos (con el interruptor apagado, son los únicos).
+  const precios: Precios = { ...sesion.precios, ...publicos };
   const [datos, setDatos] = useState({ nombre: "", localidad: "", notas: "" });
   const [confirmarVaciar, setConfirmarVaciar] = useState(false);
+  const [cerrado, setCerrado] = useState<{ presupuesto: PresupuestoWeb; emailOk: boolean } | null>(null);
+  const [errorCierre, setErrorCierre] = useState<{ mensaje: string; ingresar?: boolean } | null>(null);
+  const [cerrando, iniciar] = useTransition();
+  const aprobado = sesion.estado === "aprobado";
+
+  function cerrar() {
+    setErrorCierre(null);
+    iniciar(async () => {
+      const r = await cerrarPresupuesto(lista.map((x) => ({ codigo: x.codigo, cant: x.cant })), datos.notas);
+      if (r.ok) {
+        setCerrado({ presupuesto: r.presupuesto, emailOk: r.emails.cliente });
+        vaciar(); // queda guardado en "Mis presupuestos"
+      } else {
+        setErrorCierre({ mensaje: r.mensaje, ingresar: r.ingresar });
+      }
+    });
+  }
+
+  if (cerrado) return <ConfirmacionCierre presupuesto={cerrado.presupuesto} emailOk={cerrado.emailOk} />;
 
   if (lista.length === 0) {
     return (
@@ -25,7 +51,9 @@ export function ListaPresupuesto() {
     );
   }
 
-  const texto = mensajeLista(lista, datos);
+  const texto = mensajeLista(lista, datos, precios);
+  const total = totalLista(lista, precios);
+  const conPrecio = lista.some((x) => precios[x.codigo]);
   const wa = `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(texto)}`;
   const mail = `mailto:${EMAIL_CONTACTO}?subject=${encodeURIComponent("Pedido de cotización")}&body=${encodeURIComponent(texto)}`;
   const campo = "w-full rounded-lg border border-[var(--outline-variant)] bg-white px-3 py-2.5 text-sm focus:border-[var(--primary)] focus:outline-none";
@@ -45,7 +73,19 @@ export function ListaPresupuesto() {
                   {x.cant} {textoBulto(x.bulto, x.cant)} = {(x.cant * x.bulto.cantidad).toLocaleString("es-AR")} {x.bulto.unidad}
                 </p>
               )}
+              {precios[x.codigo] ? (
+                <p className="text-xs text-[var(--on-surface-variant)]">
+                  {formatoPrecio(precios[x.codigo])} {x.bulto ? `por ${x.bulto.unidad}` : "c/u"}
+                </p>
+              ) : conPrecio ? (
+                <p className="text-xs text-[var(--on-surface-variant)]">Precio a confirmar</p>
+              ) : null}
             </div>
+            {subtotal(x, precios) !== null && (
+              <span className="order-last w-full text-right text-sm font-semibold text-[var(--on-surface)] sm:order-none sm:w-28">
+                {formatoPrecio(subtotal(x, precios)!)}
+              </span>
+            )}
             <div className="flex items-center rounded-lg border border-[var(--outline-variant)]">
               <button type="button" aria-label={`Restar ${x.nombre}`} onClick={() => cambiarCantidad(x.codigo, x.cant - 1)}
                 disabled={x.cant <= 1} className="h-10 w-9 text-lg text-[var(--primary)] disabled:opacity-30">−</button>
@@ -61,6 +101,17 @@ export function ListaPresupuesto() {
           </li>
         ))}
       </ul>
+
+      {conPrecio && (
+        <div className="flex flex-col items-end gap-0.5 text-right">
+          {total !== null ? (
+            <span className="text-lg font-bold text-[var(--on-surface)]">Total: {formatoPrecio(total)}</span>
+          ) : (
+            <span className="text-sm text-[var(--on-surface-variant)]">Hay productos sin precio en la web: te pasamos el total al cotizar.</span>
+          )}
+          <span className="text-xs text-[var(--on-surface-variant)]">{LEYENDA_PRECIO}</span>
+        </div>
+      )}
 
       <div className="flex flex-wrap items-center justify-between gap-3 text-sm text-[var(--on-surface-variant)]">
         <span>{lista.length} {lista.length === 1 ? "producto" : "productos"}</span>
@@ -78,6 +129,33 @@ export function ListaPresupuesto() {
         </div>
       </div>
 
+      {aprobado ? (
+        <section aria-label="Cerrar presupuesto" className="flex flex-col gap-3 rounded-xl border border-[var(--outline-variant)]/60 bg-white p-4">
+          <textarea className={campo} rows={2} placeholder="Notas: obra, medidas, cuándo lo necesitás, forma de pago…" maxLength={500}
+            value={datos.notas} onChange={(e) => setDatos({ ...datos, notas: e.target.value })} />
+          <button type="button" onClick={cerrar} disabled={cerrando}
+            className="flex h-12 items-center justify-center rounded-lg bg-[var(--primary)] px-6 font-semibold text-white hover:brightness-110 disabled:opacity-60">
+            {cerrando ? "Cerrando…" : "Cerrar presupuesto"}
+          </button>
+          <p className="text-xs text-[var(--on-surface-variant)]">
+            Te llega el detalle por email y queda en “Mis presupuestos”. {PROMESA_PRESUPUESTO}
+          </p>
+          {errorCierre && (
+            <p className="text-sm text-[var(--secondary)]" role="alert">
+              {errorCierre.mensaje}{" "}
+              {errorCierre.ingresar && <Link href="/ingresar?next=/presupuesto" className="font-semibold underline">Ingresar</Link>}
+            </p>
+          )}
+        </section>
+      ) : (
+      <>
+      {sesion.estado === "anonimo" && (
+        <p className="rounded-xl bg-[var(--primary)]/5 p-4 text-sm text-[var(--on-surface)]">
+          ¿Sos electricista o instalador?{" "}
+          <Link href="/ingresar?next=/presupuesto" className="font-semibold text-[var(--primary)] underline">Ingresá</Link>{" "}
+          para ver los precios y cerrar el presupuesto desde la web.
+        </p>
+      )}
       <section aria-label="Tus datos" className="grid gap-3 rounded-xl border border-[var(--outline-variant)]/60 bg-white p-4 sm:grid-cols-2">
         <p className="text-sm font-semibold text-[var(--on-surface)] sm:col-span-2">
           Datos opcionales <span className="font-normal text-[var(--on-surface-variant)]">(van en el mensaje, no se guardan en el sitio)</span>
@@ -105,6 +183,8 @@ export function ListaPresupuesto() {
         <summary className="cursor-pointer">Ver el mensaje que se envía</summary>
         <pre className="mt-2 whitespace-pre-wrap break-words rounded-lg bg-[#f3f4f8] p-3 font-mono text-xs">{texto}</pre>
       </details>
+      </>
+      )}
 
       <p className="text-xs text-[var(--on-surface-variant)]">
         La lista queda guardada en este dispositivo. ¿Sos electricista o instalador? Contanos en las notas.

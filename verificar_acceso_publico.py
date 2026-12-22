@@ -5,6 +5,8 @@ Usa la clave PÚBLICA del sitio (la misma que llega al navegador) y verifica:
   1. Que NO se pueda leer la tabla `productos` (costo, precio base, listas).
   2. Que la vista `catalogo_publico` se pueda leer.
   3. Que la vista NO tenga columnas sensibles.
+  4. Que las tablas de curaduría, clientes y presupuestos estén cerradas y
+     que las funciones de precios y presupuestos no respondan sin login.
 
 Uso:
     python verificar_acceso_publico.py
@@ -41,6 +43,17 @@ def get(url: str, key: str, path: str):
         return e.code, e.read().decode("utf-8", "replace")[:200]
 
 
+def post(url: str, key: str, path: str):
+    req = urllib.request.Request(url + path, data=b"{}", method="POST",
+                                 headers={"apikey": key, "Authorization": f"Bearer {key}",
+                                          "Content-Type": "application/json"})
+    try:
+        with urllib.request.urlopen(req, timeout=15) as r:
+            return r.status, json.loads(r.read() or b"null")
+    except urllib.error.HTTPError as e:
+        return e.code, e.read().decode("utf-8", "replace")[:200]
+
+
 def main() -> int:
     url, key = cargar_env()
     fallas = 0
@@ -69,7 +82,17 @@ def main() -> int:
         else:
             print("        (La vista está vacía: todavía no hay productos publicados en `catalogo_web`.)")
 
-    for tabla in ("catalogo_web", "config_web", "admins"):
+    for funcion in ("precios_web", "cerrar_presupuesto", "registrar_cliente"):
+        s, body = post(url, key, f"/rest/v1/rpc/{funcion}")
+        if s == 200 and isinstance(body, list) and body:
+            print(f"[FALLA] La clave pública ejecuta `{funcion}` y devuelve datos.")
+            fallas += 1
+        elif s == 404:
+            print(f"[--]    `{funcion}` no existe todavía (falta la migración 20261221000005).")
+        else:
+            print(f"[OK]    `{funcion}` no responde a la clave pública (HTTP {s}).")
+
+    for tabla in ("catalogo_web", "config_web", "admins", "invitados_web", "clientes_web", "presupuestos_web"):
         s, body = get(url, key, f"/rest/v1/{tabla}?select=*&limit=1")
         if s == 200 and isinstance(body, list) and body:
             print(f"[FALLA] La clave pública lee `{tabla}`.")

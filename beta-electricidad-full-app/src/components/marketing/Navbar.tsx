@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { IndicadorLista } from "@/components/presupuesto/BotonAgregar";
+import { AccesoCuenta } from "@/components/cuenta/AccesoCuenta";
 
 // Rutas absolutas ("/#...") para que funcionen también desde /catalogo y /producto.
 const NAV_LINKS = [
@@ -56,6 +57,7 @@ export function Navbar() {
 
         {/* CTA + hamburger */}
         <div className="flex items-center gap-3 md:gap-4">
+          <AccesoCuenta className="hidden md:block text-xs font-semibold text-[var(--primary)] hover:underline" />
           <IndicadorLista onClick={() => setMenuOpen(false)} />
           <Link href={PRESUPUESTO_HREF} className="hidden lg:block bg-[var(--primary)] text-[var(--on-primary)] px-6 py-2.5 rounded-lg text-xs font-semibold tracking-wide hover:opacity-90 active:scale-95 transition-all shadow-sm">
             Solicitar Presupuesto
@@ -84,6 +86,7 @@ export function Navbar() {
               {link.label}
             </Link>
           ))}
+          <AccesoCuenta onClick={() => setMenuOpen(false)} className="text-[var(--primary)] text-sm font-semibold" />
           <Link href={PRESUPUESTO_HREF} onClick={() => setMenuOpen(false)} className="bg-[var(--primary)] text-[var(--on-primary)] px-6 py-2.5 rounded-lg text-xs font-semibold tracking-wide w-full text-center">
             Solicitar Presupuesto
           </Link>

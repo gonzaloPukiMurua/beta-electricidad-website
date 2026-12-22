@@ -1,9 +1,10 @@
 // Lista para presupuestar (REQ-029, D-008): vive SOLO en el navegador del
-// visitante (localStorage) y se envía por WhatsApp o email. No hay precios ni
-// datos personales del lado servidor.
+// visitante (localStorage) y se envía por WhatsApp o email. No guarda precios:
+// los vigentes llegan del servidor en cada visita. Sin datos personales del
+// lado servidor.
 
 import { useSyncExternalStore } from "react";
-import { textoBulto, type Bulto } from "@/lib/catalogo";
+import { formatoPrecio, textoBulto, type Bulto } from "@/lib/catalogo";
 
 // `cant` cuenta bultos si el producto tiene bulto (2 varillas), si no, unidades del ERP.
 export type ItemLista = { codigo: number; nombre: string; slug: string; cant: number; bulto?: Bulto };
@@ -100,22 +101,54 @@ export function vaciar() {
   guardar([]);
 }
 
+// Precio vigente por unidad del ERP, por código (solo los que tienen precio).
+export type Precios = Record<number, number>;
+
+// Cantidad en unidades del ERP (2 varillas de 3 m → 6).
+export function cantidadErp(x: ItemLista): number {
+  return x.bulto ? x.cant * x.bulto.cantidad : x.cant;
+}
+
+export function subtotal(x: ItemLista, precios: Precios): number | null {
+  const p = precios[x.codigo];
+  return p ? p * cantidadErp(x) : null;
+}
+
+// Total solo si todos los productos tienen precio; si falta alguno, null.
+export function totalLista(lista: ItemLista[], precios: Precios): number | null {
+  let total = 0;
+  for (const x of lista) {
+    const s = subtotal(x, precios);
+    if (s === null) return null;
+    total += s;
+  }
+  return total;
+}
+
 // La cantidad que va primero es la del ERP (metros, unidades), lista para cargar.
-export function lineaItem(x: ItemLista): string {
-  if (!x.bulto) return `${x.cant} x [${x.codigo}] ${x.nombre}`;
-  const total = (x.cant * x.bulto.cantidad).toLocaleString("es-AR");
-  return `${total} ${x.bulto.unidad} (${x.cant} ${textoBulto(x.bulto, x.cant)}) x [${x.codigo}] ${x.nombre}`;
+export function lineaItem(x: ItemLista, precios: Precios = {}): string {
+  const s = subtotal(x, precios);
+  const precio = s === null ? "" : ` - ${formatoPrecio(s)}`;
+  if (!x.bulto) return `${x.cant} x [${x.codigo}] ${x.nombre}${precio}`;
+  const total = cantidadErp(x).toLocaleString("es-AR");
+  return `${total} ${x.bulto.unidad} (${x.cant} ${textoBulto(x.bulto, x.cant)}) x [${x.codigo}] ${x.nombre}${precio}`;
 }
 
 // Formato pensado para cargarlo directo como presupuesto en el ERP.
-export function mensajeLista(lista: ItemLista[], datos: { nombre?: string; localidad?: string; notas?: string }): string {
+export function mensajeLista(
+  lista: ItemLista[],
+  datos: { nombre?: string; localidad?: string; notas?: string },
+  precios: Precios = {},
+): string {
+  const total = totalLista(lista, precios);
   const lineas = [
     "Pedido de cotización - Beta Electricidad",
     "",
-    ...lista.map(lineaItem),
+    ...lista.map((x) => lineaItem(x, precios)),
     "",
     `${lista.length} ${lista.length === 1 ? "producto" : "productos"}.`,
   ];
+  if (total !== null) lineas.push(`Total según la web, en un pago: ${formatoPrecio(total)}`);
   if (datos.nombre?.trim()) lineas.push(`Nombre: ${datos.nombre.trim()}`);
   if (datos.localidad?.trim()) lineas.push(`Localidad: ${datos.localidad.trim()}`);
   if (datos.notas?.trim()) lineas.push(`Notas: ${datos.notas.trim()}`);

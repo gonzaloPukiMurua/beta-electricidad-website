@@ -38,6 +38,22 @@ export function textoBulto(b: Bulto, n = 1): string {
   return `${plural(b.nombre, n)} de ${b.cantidad.toLocaleString("es-AR")} ${b.unidad}`;
 }
 
+// Precio (D-008): la vista solo lo devuelve con el interruptor `mostrar_precios`
+// encendido; es el precio único en un pago (Res. 51-E/2017: igual en efectivo,
+// débito, transferencia y crédito en 1 cuota), por unidad del ERP.
+export const LEYENDA_PRECIO = "Precio final en un pago con efectivo, débito, transferencia o tarjeta de crédito en 1 cuota.";
+
+const PESOS = new Intl.NumberFormat("es-AR", { style: "currency", currency: "ARS", maximumFractionDigits: 0 });
+
+export function formatoPrecio(n: number): string {
+  return PESOS.format(n);
+}
+
+export function precioDe(p: Pick<Producto, "precio_un_pago">): number | null {
+  const n = Number(p.precio_un_pago);
+  return p.precio_un_pago != null && n > 0 ? n : null;
+}
+
 export type Categoria = { nombre: string; total: number; subs: { nombre: string; total: number }[] };
 
 // Orden de navegación; lo que no esté acá va al final, alfabético.
